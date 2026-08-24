@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plano de Ação - PLE 001 F02 | Gestão da Qualidade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              800: '#0c4a6e',
+              900: '#082f49',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @layer utilities {
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4"></div>
+
+  <!-- NAVEGAÇÃO PRINCIPAL -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-sky-700 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            GQ
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sistema Integrado de Qualidade</h1>
+            <p class="text-xs text-slate-500 font-medium">Gestão Estratégica & Planos de Ação</p>
+          </div>
+        </div>
+
+        <!-- Links de Navegação & Ações Globais -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <nav class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+            <a href="plano_acao.html" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-sky-800 shadow-sm transition">Plano de Ação</a>
+            <a href="swot.html" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Matriz SWOT</a>
+          </nav>
+          
+          <div class="hidden md:flex items-center gap-2 border-l border-slate-200 pl-3">
+            <button onclick="ModalManager.open('modal-import')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:border-slate-400 transition shadow-sm">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Importar JSON
+            </button>
+            <button onclick="DataService.exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:border-slate-400 transition shadow-sm">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Exportar JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- CABEÇALHO INSTITUCIONAL / METADADOS (PLE 001 F02) -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-800 tracking-wide uppercase">Formulário da Qualidade</span>
+            <span class="text-xs font-semibold text-slate-500" id="lbl-codigo-rev">PLE 001 F02 | Rev: 01</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mt-1">Plano de Ação - Matriz SWOT, Riscos e Oportunidades</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="MetaManager.openEdit()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Editar Cabeçalho
+          </button>
+          <button onclick="ModalManager.open('modal-clear')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Limpar Base
+          </button>
+        </div>
+      </div>
+
+      <!-- Grade de Metadados -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 text-xs">
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+          <span class="text-slate-500 font-medium block">Responsável pelo Plano:</span>
+          <span class="text-slate-900 font-semibold text-sm mt-0.5 block truncate" id="meta-display-responsavel">-</span>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+          <span class="text-slate-500 font-medium block">Área do Negócio:</span>
+          <span class="text-slate-900 font-semibold text-sm mt-0.5 block truncate" id="meta-display-area">-</span>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+          <span class="text-slate-500 font-medium block">Última Atualização:</span>
+          <span class="text-slate-900 font-semibold text-sm mt-0.5 block" id="meta-display-atualizacao">-</span>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+          <span class="text-slate-500 font-medium block">Data do Documento:</span>
+          <span class="text-slate-900 font-semibold text-sm mt-0.5 block" id="meta-display-data-doc">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD DE INDICADORES -->
+    <section>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- Card Total -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Ações</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-black text-slate-900" id="dash-total">0</span>
+            <span class="text-xs font-semibold text-slate-400">100%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div class="bg-slate-600 h-full rounded-full" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Card Concluídas -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Concluídas</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-black text-emerald-600" id="dash-concluidas">0</span>
+            <span class="text-xs font-bold text-emerald-600" id="dash-pct-conclusao">0,0%</span>
+          </div>
+          <div class="w-full bg-emerald-50 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-conclusao" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Card Em Andamento -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Em Andamento</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-black text-amber-600" id="dash-andamento">0</span>
+            <span class="text-xs font-medium text-slate-400" id="dash-pct-andamento">0,0%</span>
+          </div>
+          <div class="w-full bg-amber-50 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-andamento" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Card Atrasadas -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Atrasadas</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-black text-rose-600" id="dash-atrasadas">0</span>
+            <span class="text-xs font-medium text-slate-400" id="dash-pct-atrasadas">0,0%</span>
+          </div>
+          <div class="w-full bg-rose-50 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-atrasadas" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Card Não Iniciadas -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Não Iniciadas</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-black text-slate-700" id="dash-nao-iniciadas">0</span>
+            <span class="text-xs font-medium text-slate-400" id="dash-canceladas-tag">0 Canc.</span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-nao-iniciadas" class="bg-slate-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Card Eficácia -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <span class="text-xs font-semibold text-sky-700 uppercase tracking-wider">Eficácia Geral</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-black text-sky-700" id="dash-eficacia-pct">0,0%</span>
+            <span class="text-xs font-medium text-slate-500" id="dash-eficazes-count">0/0</span>
+          </div>
+          <div class="w-full bg-sky-50 h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="bar-eficacia" class="bg-sky-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE CONTROLE: FILTROS E AÇÕES -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-slate-800 text-sm sm:text-base">Registros de Planos de Ação</h3>
+          <span class="px-2 py-0.5 text-xs font-semibold bg-slate-100 text-slate-700 rounded-full" id="lbl-contagem-filtrada">0 registros</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="ActionPlanApp.openCreateModal()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Nova Ação
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros Rápidos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-2.5 pt-2 border-t border-slate-100 text-xs">
+        <!-- Busca Livre -->
+        <div class="lg:col-span-2">
+          <label class="block text-slate-500 font-medium mb-1">Buscar Texto Livre</label>
+          <div class="relative">
+            <input type="text" id="filtro-busca" placeholder="ID, descrição, ação, responsável..." oninput="ActionPlanApp.applyFilters()" class="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
+
+        <!-- Filtro Natureza -->
+        <div>
+          <label class="block text-slate-500 font-medium mb-1">Natureza</label>
+          <select id="filtro-natureza" onchange="ActionPlanApp.applyFilters()" class="w-full py-1.5 px-2.5 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+            <option value="">Todas</option>
+            <option value="INTERNO">Interno</option>
+            <option value="EXTERNO">Externo</option>
+          </select>
+        </div>
+
+        <!-- Filtro Tipo -->
+        <div>
+          <label class="block text-slate-500 font-medium mb-1">Tipo</label>
+          <select id="filtro-tipo" onchange="ActionPlanApp.applyFilters()" class="w-full py-1.5 px-2.5 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+            <option value="">Todos</option>
+            <option value="RISCOS">Riscos</option>
+            <option value="SWOT (FORÇA)">SWOT (Força)</option>
+            <option value="SWOT (FRAQUEZA)">SWOT (Fraqueza)</option>
+            <option value="SWOT (AMEAÇA)">SWOT (Ameaça)</option>
+            <option value="SWOT (OPORTUNIDADE)">SWOT (Oportunidade)</option>
+          </select>
+        </div>
+
+        <!-- Filtro Status -->
+        <div>
+          <label class="block text-slate-500 font-medium mb-1">Status</label>
+          <select id="filtro-status" onchange="ActionPlanApp.applyFilters()" class="w-full py-1.5 px-2.5 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+            <option value="">Todos</option>
+            <option value="Ação Não Iniciada">Não Iniciada</option>
+            <option value="Em Andamento">Em Andamento</option>
+            <option value="Concluída">Concluída</option>
+            <option value="Atrasada">Atrasada</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+        </div>
+
+        <!-- Filtro Eficaz -->
+        <div>
+          <label class="block text-slate-500 font-medium mb-1">Eficaz?</label>
+          <select id="filtro-eficaz" onchange="ActionPlanApp.applyFilters()" class="w-full py-1.5 px-2.5 border border-slate-200 rounded-lg text-xs bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+            <option value="">Todos</option>
+            <option value="SIM">Sim</option>
+            <option value="NÃO">Não</option>
+          </select>
+        </div>
+
+        <!-- Botão Limpar -->
+        <div class="flex items-end">
+          <button onclick="ActionPlanApp.clearFilters()" class="w-full py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition text-xs border border-slate-200 flex items-center justify-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Limpar Filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTA / TABELA DE REGISTROS -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      
+      <!-- Visão Tabela (Desktop) -->
+      <div class="hidden lg:block overflow-x-auto scrollbar-thin">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
+              <th class="py-3 px-3 w-20">ID</th>
+              <th class="py-3 px-3 w-24">Natureza</th>
+              <th class="py-3 px-3 w-36">Tipo</th>
+              <th class="py-3 px-4 min-w-[200px]">Descrição / Ação</th>
+              <th class="py-3 px-3 w-28">Responsável</th>
+              <th class="py-3 px-3 w-24 text-center">Prazos</th>
+              <th class="py-3 px-3 w-28 text-center">Status</th>
+              <th class="py-3 px-3 w-20 text-center">Eficaz?</th>
+              <th class="py-3 px-3 w-24 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-100 font-normal text-slate-700">
+            <!-- Linhas inseridas via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Visão Cards (Mobile & Tablet) -->
+      <div id="cards-container" class="lg:hidden p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Cards inseridos via JS -->
+      </div>
+
+      <!-- Estado Vazio -->
+      <div id="empty-state" class="hidden py-16 px-4 text-center">
+        <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        </div>
+        <h4 class="text-base font-bold text-slate-800">Nenhum plano de ação encontrado</h4>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1" id="empty-state-msg">Cadastre um novo plano de ação ou altere os filtros de pesquisa para visualizar os registros.</p>
+        <div class="mt-4 flex justify-center gap-2">
+          <button onclick="ActionPlanApp.openCreateModal()" class="px-3 py-1.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-sm">
+            + Cadastrar Nova Ação
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CRIAR / EDITAR REGISTRO -->
+  <div id="modal-form" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+      
+      <!-- Cabeçalho Modal -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-xs font-bold text-sky-700 uppercase tracking-wider" id="modal-form-badge">Registro</span>
+          <h3 class="text-lg font-bold text-slate-900" id="modal-form-title">Novo Plano de Ação</h3>
+        </div>
+        <button onclick="ModalManager.close('modal-form')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Formulário -->
+      <form id="form-action" onsubmit="ActionPlanApp.saveRecord(event)" class="p-6 overflow-y-auto space-y-4 text-xs scrollbar-thin">
+        <input type="hidden" id="form-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Natureza -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Natureza *</label>
+            <select id="form-natureza" required class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+              <option value="INTERNO">INTERNO</option>
+              <option value="EXTERNO">EXTERNO</option>
+            </select>
+          </div>
+
+          <!-- Tipo -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tipo *</label>
+            <select id="form-tipo" required class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+              <option value="RISCOS">RISCOS</option>
+              <option value="SWOT (FORÇA)">SWOT (FORÇA)</option>
+              <option value="SWOT (FRAQUEZA)">SWOT (FRAQUEZA)</option>
+              <option value="SWOT (AMEAÇA)">SWOT (AMEAÇA)</option>
+              <option value="SWOT (OPORTUNIDADE)">SWOT (OPORTUNIDADE)</option>
+            </select>
+          </div>
+
+          <!-- Origem / Tipo -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Origem Tipo</label>
+            <select id="form-origem-tipo" class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+              <option value="SWOT">SWOT</option>
+              <option value="RISCO">RISCO</option>
+              <option value="OPORTUNIDADE">OPORTUNIDADE</option>
+              <option value="OUTRO">OUTRO</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Vínculo Opcional SWOT -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-sky-50/50 p-3 rounded-xl border border-sky-100">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">ID Fator SWOT Vinculado (Opcional)</label>
+            <input type="text" id="form-swot-id" placeholder="Ex: SWOT-0001" class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+            <span class="text-[10px] text-slate-500 mt-0.5 block">Informe o ID gerado na Matriz SWOT.</span>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Responsável pela Ação *</label>
+            <input type="text" id="form-responsavel" required placeholder="Nome do responsável" class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Descrição -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Descrição do Fator / Risco / Oportunidade *</label>
+          <textarea id="form-descricao" required rows="2" placeholder="Descreva o risco, oportunidade ou fator identificado..." class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+        </div>
+
+        <!-- Ação a Implementar -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ação a Implementar *</label>
+          <textarea id="form-acao" required rows="2" placeholder="Qual ação concreta será realizada..." class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+        </div>
+
+        <!-- Como Fazer -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Como Fazer (Metodologia e Detalhamento) *</label>
+          <textarea id="form-como-fazer" required rows="2" placeholder="Detalhamento operacional da implementação..." class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+        </div>
+
+        <!-- Prazos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Prazo Início *</label>
+            <input type="date" id="form-prazo-inicio" required onchange="ActionPlanApp.autoSuggestStatus()" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Prazo Término *</label>
+            <input type="date" id="form-prazo-termino" required onchange="ActionPlanApp.autoSuggestStatus()" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Novo Prazo Previsto</label>
+            <input type="date" id="form-novo-prazo" onchange="ActionPlanApp.autoSuggestStatus()" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Prazo Realizado</label>
+            <input type="date" id="form-prazo-realizado" onchange="ActionPlanApp.autoSuggestStatus()" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Status e Eficácia -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-semibold text-slate-700">Status *</label>
+              <button type="button" onclick="ActionPlanApp.autoSuggestStatus(true)" class="text-[11px] text-sky-700 hover:underline">Sugerir pelas datas</button>
+            </div>
+            <select id="form-status" required class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+              <option value="Ação Não Iniciada">Ação Não Iniciada</option>
+              <option value="Em Andamento">Em Andamento</option>
+              <option value="Concluída">Concluída</option>
+              <option value="Atrasada">Atrasada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Ação Foi Eficaz? *</label>
+            <select id="form-acao-eficaz" required class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+              <option value="SIM">SIM</option>
+              <option value="NÃO">NÃO</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Rodapé Formulário -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="ModalManager.close('modal-form')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white font-semibold rounded-lg shadow-sm transition">Salvar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VISUALIZAR DETALHES -->
+  <div id="modal-view" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-xs font-bold text-sky-700 uppercase" id="view-id">PA-0000</span>
+          <h3 class="text-lg font-bold text-slate-900">Detalhes do Plano de Ação</h3>
+        </div>
+        <button onclick="ModalManager.close('modal-view')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs scrollbar-thin" id="view-content">
+        <!-- Renderizado dinamicamente -->
+      </div>
+      <div class="px-6 py-3 border-t border-slate-100 flex justify-end bg-slate-50">
+        <button onclick="ModalManager.close('modal-view')" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-medium transition text-xs">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR CABEÇALHO / METADADOS -->
+  <div id="modal-meta" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base font-bold text-slate-900">Editar Dados do Documento</h3>
+        <button onclick="ModalManager.close('modal-meta')" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="MetaManager.save(event)" class="p-6 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Responsável pelo Plano</label>
+          <input type="text" id="meta-input-responsavel" required class="w-full p-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Área do Negócio</label>
+          <input type="text" id="meta-input-area" required class="w-full p-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Código</label>
+            <input type="text" id="meta-input-codigo" required class="w-full p-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Revisão</label>
+            <input type="text" id="meta-input-revisao" required class="w-full p-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Data do Documento</label>
+            <input type="date" id="meta-input-data-doc" required class="w-full p-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Última Atualização</label>
+            <input type="date" id="meta-input-atualizacao" required class="w-full p-2 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="ModalManager.close('modal-meta')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700">Cancelar</button>
+          <button type="submit" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white font-semibold rounded-lg">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAÇÃO JSON -->
+  <div id="modal-import" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base font-bold text-slate-900">Importar Arquivo JSON</h3>
+        <button onclick="ModalManager.close('modal-import')" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Selecione o arquivo .json</label>
+          <input type="file" id="import-file" accept=".json,application/json" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer border border-slate-200 rounded-lg p-1">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Modo de Importação</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="import-mode" value="replace" checked class="text-sky-600 focus:ring-sky-500">
+              <div>
+                <span class="font-bold text-slate-800 block">Substituir Dados</span>
+                <span class="text-[11px] text-slate-500 block">Apaga os registros atuais e carrega o novo arquivo.</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="import-mode" value="merge" class="text-sky-600 focus:ring-sky-500">
+              <div>
+                <span class="font-bold text-slate-800 block">Mesclar Dados</span>
+                <span class="text-[11px] text-slate-500 block">Mantém registros existentes e adiciona os novos sem duplicar IDs.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="ModalManager.close('modal-import')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700">Cancelar</button>
+          <button type="button" onclick="DataService.processImport()" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white font-semibold rounded-lg">Importar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR EXCLUSÃO INDIVIDUAL -->
+  <div id="modal-delete" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Excluir Plano de Ação?</h3>
+      <p class="text-xs text-slate-500 mt-1" id="delete-confirm-text">Deseja realmente remover este registro? Esta operação não pode ser desfeita.</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <button onclick="ModalManager.close('modal-delete')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 text-xs font-medium">Cancelar</button>
+        <button id="btn-confirm-delete" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIMPAR TODOS OS DADOS -->
+  <div id="modal-clear" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Limpar Toda a Base?</h3>
+      <p class="text-xs text-slate-500 mt-1">Todos os planos de ação cadastrados serão excluídos do navegador. Certifique-se de exportar um backup antes.</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <button onclick="ModalManager.close('modal-clear')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 text-xs font-medium">Cancelar</button>
+        <button onclick="DataService.clearAllData()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">Sim, Limpar Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ CORPORATIVO -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>© 2026 Sistema Integrado de Gestão da Qualidade - Norma ISO 9001:2015</p>
+      <p class="font-medium text-slate-500">Módulo: Plano de Ação Estratégico (PLE 001 F02)</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT APLICAÇÃO -->
+  <script>
+    /**
+     * CONFIGURAÇÃO & FORMATAÇÃO PADRÃO BRASILEIRO (pt-BR)
+     */
+    const CONFIG = {
+      STORAGE_KEY: 'plano_acao_data_v1',
+      SCHEMA: 'plano_acao',
+      VERSION: '1.0'
+    };
+
+    const Formatters = {
+      // Número inteiro no padrão brasileiro: 1.250
+      integer(val) {
+        const n = parseInt(val, 10) || 0;
+        return new Intl.NumberFormat('pt-BR').format(n);
+      },
+      // Percentual com vírgula: 87,5%
+      percent(val) {
+        const n = parseFloat(val) || 0;
+        return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + '%';
+      },
+      // Data ISO (YYYY-MM-DD) para pt-BR (DD/MM/AAAA)
+      dateBR(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return '-';
+        const parts = isoStr.split('-');
+        if (parts.length === 3) {
+          return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return isoStr;
+      },
+      // Escapa strings para evitar XSS
+      escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+    };
+
+    /**
+     * SERVIÇO DE NOTIFICAÇÕES (TOAST)
+     */
+    const Toast = {
+      show(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto p-3.5 rounded-xl text-xs font-medium shadow-lg border flex items-center justify-between gap-2 transition-all duration-300 transform translate-y-2 opacity-0';
+        
+        let bgClass = 'bg-white text-slate-800 border-slate-200';
+        let icon = '<svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+
+        if (type === 'success') {
+          bgClass = 'bg-emerald-50 text-emerald-900 border-emerald-200';
+          icon = '<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+        } else if (type === 'error') {
+          bgClass = 'bg-rose-50 text-rose-900 border-rose-200';
+          icon = '<svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+        } else if (type === 'warning') {
+          bgClass = 'bg-amber-50 text-amber-900 border-amber-200';
+          icon = '<svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+        }
+
+        toast.className += ` ${bgClass}`;
+        toast.innerHTML = `<div class="flex items-center gap-2">${icon}<span>${Formatters.escapeHTML(message)}</span></div><button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">&times;</button>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        }, 10);
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+    };
+
+    /**
+     * GERENCIADOR DE MODAIS
+     */
+    const ModalManager = {
+      open(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.remove('hidden');
+      },
+      close(modalId) {
+        const el = document.getElementById(modalId);
+        if (el) el.classList.add('hidden');
+      }
+    };
+
+    /**
+     * MODELO DE DADOS & ESTADO GLOBAL
+     */
+    const AppState = {
+      metadata: {
+        codigo: "PLE 001 F02",
+        revisao: "01",
+        data_documento: "2024-01-18",
+        responsavel_plano: "Coordenação de Qualidade",
+        area_negocio: "Engenharia e Gestão Integrada",
+        data_ultima_atualizacao: new Date().toISOString().split('T')[0]
+      },
+      registros: []
+    };
+
+    /**
+     * SERVIÇO DE PERSISTÊNCIA & STORAGE
+     */
+    const StorageService = {
+      load() {
+        try {
+          const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.registros)) {
+              AppState.registros = parsed.registros;
+            }
+            if (parsed && parsed.metadata) {
+              AppState.metadata = Object.assign(AppState.metadata, parsed.metadata);
+            }
+          }
+        } catch (e) {
+          console.error("Erro ao carregar localStorage:", e);
+          Toast.show("Erro ao carregar dados salvos.", "error");
+        }
+      },
+      save() {
+        try {
+          const payload = {
+            schema: CONFIG.SCHEMA,
+            version: CONFIG.VERSION,
+            exported_at: new Date().toISOString(),
+            metadata: AppState.metadata,
+            registros: AppState.registros
+          };
+          localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          console.error("Erro ao salvar localStorage:", e);
+          Toast.show("Erro de armazenamento local.", "error");
+        }
+      }
+    };
+
+    /**
+     * GERENCIADOR DE METADADOS
+     */
+    const MetaManager = {
+      render() {
+        document.getElementById('lbl-codigo-rev').textContent = `${AppState.metadata.codigo} | Rev: ${AppState.metadata.revisao}`;
+        document.getElementById('meta-display-responsavel').textContent = AppState.metadata.responsavel_plano || '-';
+        document.getElementById('meta-display-area').textContent = AppState.metadata.area_negocio || '-';
+        document.getElementById('meta-display-atualizacao').textContent = Formatters.dateBR(AppState.metadata.data_ultima_atualizacao);
+        document.getElementById('meta-display-data-doc').textContent = Formatters.dateBR(AppState.metadata.data_documento);
+      },
+      openEdit() {
+        document.getElementById('meta-input-responsavel').value = AppState.metadata.responsavel_plano;
+        document.getElementById('meta-input-area').value = AppState.metadata.area_negocio;
+        document.getElementById('meta-input-codigo').value = AppState.metadata.codigo;
+        document.getElementById('meta-input-revisao').value = AppState.metadata.revisao;
+        document.getElementById('meta-input-data-doc').value = AppState.metadata.data_documento;
+        document.getElementById('meta-input-atualizacao').value = AppState.metadata.data_ultima_atualizacao;
+        ModalManager.open('modal-meta');
+      },
+      save(e) {
+        e.preventDefault();
+        AppState.metadata.responsavel_plano = document.getElementById('meta-input-responsavel').value.trim();
+        AppState.metadata.area_negocio = document.getElementById('meta-input-area').value.trim();
+        AppState.metadata.codigo = document.getElementById('meta-input-codigo').value.trim();
+        AppState.metadata.revisao = document.getElementById('meta-input-revisao').value.trim();
+        AppState.metadata.data_documento = document.getElementById('meta-input-data-doc').value;
+        AppState.metadata.data_ultima_atualizacao = document.getElementById('meta-input-atualizacao').value;
+        
+        StorageService.save();
+        MetaManager.render();
+        ModalManager.close('modal-meta');
+        Toast.show("Dados do documento atualizados com sucesso.", "success");
+      }
+    };
+
+    /**
+     * CONTROLADOR PRINCIPAL DO PLANO DE AÇÃO
+     */
+    const ActionPlanApp = {
+      filteredRecords: [],
+
+      init() {
+        StorageService.load();
+        MetaManager.render();
+        this.applyFilters();
+      },
+
+      // Gerador de ID único sequencial: PA-0001, PA-0002...
+      generateNextId() {
+        const existingNumbers = AppState.registros.map(r => {
+          const match = String(r.id).match(/PA-(\d+)/i);
+          return match ? parseInt(match[1], 10) : 0;
+        });
+        const nextNum = (existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0) + 1;
+        return `PA-${String(nextNum).padStart(4, '0')}`;
+      },
+
+      // Cálculo de status automático baseado nas datas
+      computeAutoStatus(inicio, termino, novoPrazo, realizado, currentStatus) {
+        if (realizado || currentStatus === 'Concluída') return 'Concluída';
+        if (currentStatus === 'Cancelada') return 'Cancelada';
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const prazoEfetivo = novoPrazo || termino;
+
+        if (prazoEfetivo && prazoEfetivo < todayStr) {
+          return 'Atrasada';
+        }
+        if (inicio && inicio > todayStr) {
+          return 'Ação Não Iniciada';
+        }
+        if (inicio && prazoEfetivo && inicio <= todayStr && prazoEfetivo >= todayStr) {
+          return 'Em Andamento';
+        }
+        return currentStatus || 'Ação Não Iniciada';
+      },
+
+      autoSuggestStatus(force = false) {
+        const inicio = document.getElementById('form-prazo-inicio').value;
+        const termino = document.getElementById('form-prazo-termino').value;
+        const novoPrazo = document.getElementById('form-novo-prazo').value;
+        const realizado = document.getElementById('form-prazo-realizado').value;
+        const statusField = document.getElementById('form-status');
+
+        if (!statusField.value || force || statusField.value === 'Ação Não Iniciada' || statusField.value === 'Em Andamento' || statusField.value === 'Atrasada') {
+          const suggested = this.computeAutoStatus(inicio, termino, novoPrazo, realizado, statusField.value);
+          statusField.value = suggested;
+          if (force) Toast.show(`Status recalculado para: ${suggested}`, "info");
+        }
+      },
+
+      openCreateModal() {
+        document.getElementById('form-action').reset();
+        document.getElementById('form-id').value = '';
+        document.getElementById('modal-form-badge').textContent = 'Novo Registro';
+        document.getElementById('modal-form-title').textContent = 'Cadastrar Plano de Ação';
+        
+        // Sugestão de data inicial: hoje
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('form-prazo-inicio').value = today;
+        document.getElementById('form-prazo-termino').value = today;
+        document.getElementById('form-status').value = 'Em Andamento';
+        document.getElementById('form-acao-eficaz').value = 'SIM';
+
+        ModalManager.open('modal-form');
+      },
+
+      openEditModal(id) {
+        const record = AppState.registros.find(r => r.id === id);
+        if (!record) return;
+
+        document.getElementById('form-id').value = record.id;
+        document.getElementById('form-natureza').value = record.natureza || 'INTERNO';
+        document.getElementById('form-tipo').value = record.tipo || 'RISCOS';
+        document.getElementById('form-origem-tipo').value = record.origem_tipo || 'RISCO';
+        document.getElementById('form-swot-id').value = record.swot_id || '';
+        document.getElementById('form-responsavel').value = record.responsavel || '';
+        document.getElementById('form-descricao').value = record.descricao || '';
+        document.getElementById('form-acao').value = record.acao || '';
+        document.getElementById('form-como-fazer').value = record.como_fazer || '';
+        document.getElementById('form-prazo-inicio').value = record.prazo_inicio || '';
+        document.getElementById('form-prazo-termino').value = record.prazo_termino || '';
+        document.getElementById('form-novo-prazo').value = record.novo_prazo_previsto || '';
+        document.getElementById('form-prazo-realizado').value = record.prazo_realizado || '';
+        document.getElementById('form-status').value = record.status || 'Ação Não Iniciada';
+        document.getElementById('form-acao-eficaz').value = record.acao_eficaz || 'SIM';
+
+        document.getElementById('modal-form-badge').textContent = `Editar: ${record.id}`;
+        document.getElementById('modal-form-title').textContent = 'Editar Plano de Ação';
+
+        ModalManager.open('modal-form');
+      },
+
+      saveRecord(e) {
+        e.preventDefault();
+        const id = document.getElementById('form-id').value;
+        const natureza = document.getElementById('form-natureza').value;
+        const tipo = document.getElementById('form-tipo').value;
+        const origem_tipo = document.getElementById('form-origem-tipo').value;
+        const swot_id = document.getElementById('form-swot-id').value.trim() || null;
+        const responsavel = document.getElementById('form-responsavel').value.trim();
+        const descricao = document.getElementById('form-descricao').value.trim();
+        const acao = document.getElementById('form-acao').value.trim();
+        const como_fazer = document.getElementById('form-como-fazer').value.trim();
+        const prazo_inicio = document.getElementById('form-prazo-inicio').value;
+        const prazo_termino = document.getElementById('form-prazo-termino').value;
+        const novo_prazo_previsto = document.getElementById('form-novo-prazo').value || '';
+        const prazo_realizado = document.getElementById('form-prazo-realizado').value || '';
+        const status = document.getElementById('form-status').value;
+        const acao_eficaz = document.getElementById('form-acao-eficaz').value;
+
+        if (!descricao || !acao || !como_fazer || !responsavel || !prazo_inicio || !prazo_termino) {
+          Toast.show("Preencha todos os campos obrigatórios (*).", "warning");
+          return;
+        }
+
+        if (id) {
+          // Edição
+          const index = AppState.registros.findIndex(r => r.id === id);
+          if (index !== -1) {
+            AppState.registros[index] = {
+              ...AppState.registros[index],
+              natureza, tipo, origem_tipo, swot_id, responsavel, descricao, acao,
+              como_fazer, prazo_inicio, prazo_termino, novo_prazo_previsto,
+              prazo_realizado, status, acao_eficaz
+            };
+            Toast.show(`Registro ${id} atualizado com sucesso.`, "success");
+          }
+        } else {
+          // Novo
+          const newId = this.generateNextId();
+          const newRecord = {
+            id: newId,
+            natureza,
+            tipo,
+            origem_tipo,
+            swot_id,
+            responsavel,
+            descricao,
+            acao,
+            como_fazer,
+            prazo_inicio,
+            prazo_termino,
+            novo_prazo_previsto,
+            prazo_realizado,
+            status,
+            acao_eficaz
+          };
+          AppState.registros.unshift(newRecord);
+          Toast.show(`Novo plano de ação ${newId} cadastrado.`, "success");
+        }
+
+        // Atualizar timestamp da última atualização
+        AppState.metadata.data_ultima_atualizacao = new Date().toISOString().split('T')[0];
+
+        StorageService.save();
+        MetaManager.render();
+        ModalManager.close('modal-form');
+        this.applyFilters();
+      },
+
+      viewDetails(id) {
+        const r = AppState.registros.find(item => item.id === id);
+        if (!r) return;
+
+        document.getElementById('view-id').textContent = r.id;
+        const content = document.getElementById('view-content');
+
+        const badgeStatus = this.getStatusBadge(r.status);
+        const badgeEficaz = r.acao_eficaz === 'SIM' 
+          ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">SIM</span>'
+          : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">NÃO</span>';
+
+        content.innerHTML = `
+          <div class="flex flex-wrap gap-2 items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">${Formatters.escapeHTML(r.natureza)}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-800">${Formatters.escapeHTML(r.tipo)}</span>
+              ${r.swot_id ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-purple-800">Vínculo: ${Formatters.escapeHTML(r.swot_id)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              ${badgeStatus}
+              ${badgeEficaz}
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div>
+              <h5 class="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-400">Descrição</h5>
+              <p class="mt-1 text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">${Formatters.escapeHTML(r.descricao)}</p>
+            </div>
+            <div>
+              <h5 class="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-400">Ação a Implementar</h5>
+              <p class="mt-1 text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">${Formatters.escapeHTML(r.acao)}</p>
+            </div>
+            <div>
+              <h5 class="font-bold text-slate-900 text-xs uppercase tracking-wider text-slate-400">Como Fazer (Metodologia)</h5>
+              <p class="mt-1 text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">${Formatters.escapeHTML(r.como_fazer)}</p>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+              <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-slate-400 block text-[10px] font-bold uppercase">Responsável</span>
+                <span class="font-semibold text-slate-800 text-xs truncate block">${Formatters.escapeHTML(r.responsavel)}</span>
+              </div>
+              <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-slate-400 block text-[10px] font-bold uppercase">Início</span>
+                <span class="font-semibold text-slate-800 text-xs block">${Formatters.dateBR(r.prazo_inicio)}</span>
+              </div>
+              <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-slate-400 block text-[10px] font-bold uppercase">Término</span>
+                <span class="font-semibold text-slate-800 text-xs block">${Formatters.dateBR(r.prazo_termino)}</span>
+              </div>
+              <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-slate-400 block text-[10px] font-bold uppercase">Realizado</span>
+                <span class="font-semibold text-slate-800 text-xs block">${r.prazo_realizado ? Formatters.dateBR(r.prazo_realizado) : 'Pendente'}</span>
+              </div>
+            </div>
+            ${r.novo_prazo_previsto ? `<p class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded border border-amber-200"><strong>Atenção:</strong> Novo prazo previsto prorrogado para ${Formatters.dateBR(r.novo_prazo_previsto)}.</p>` : ''}
+          </div>
+        `;
+        ModalManager.open('modal-view');
+      },
+
+      askDelete(id) {
+        const r = AppState.registros.find(item => item.id === id);
+        if (!r) return;
+        document.getElementById('delete-confirm-text').textContent = `Deseja realmente remover o plano de ação ${r.id}?`;
+        document.getElementById('btn-confirm-delete').onclick = () => {
+          AppState.registros = AppState.registros.filter(item => item.id !== id);
+          StorageService.save();
+          ModalManager.close('modal-delete');
+          Toast.show(`Registro ${id} excluído com sucesso.`, "info");
+          ActionPlanApp.applyFilters();
+        };
+        ModalManager.open('modal-delete');
+      },
+
+      getStatusBadge(status) {
+        switch (status) {
+          case 'Concluída':
+            return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Concluída</span>';
+          case 'Em Andamento':
+            return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Em Andamento</span>';
+          case 'Atrasada':
+            return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Atrasada</span>';
+          case 'Cancelada':
+            return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Cancelada</span>';
+          default:
+            return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Não Iniciada</span>';
+        }
+      },
+
+      applyFilters() {
+        const busca = (document.getElementById('filtro-busca').value || '').toLowerCase();
+        const natureza = document.getElementById('filtro-natureza').value;
+        const tipo = document.getElementById('filtro-tipo').value;
+        const status = document.getElementById('filtro-status').value;
+        const eficaz = document.getElementById('filtro-eficaz').value;
+
+        this.filteredRecords = AppState.registros.filter(r => {
+          if (natureza && r.natureza !== natureza) return false;
+          if (tipo && r.tipo !== tipo) return false;
+          if (status && r.status !== status) return false;
+          if (eficaz && r.acao_eficaz !== eficaz) return false;
+
+          if (busca) {
+            const strConcat = `${r.id} ${r.descricao} ${r.acao} ${r.como_fazer} ${r.responsavel} ${r.swot_id || ''}`.toLowerCase();
+            if (!strConcat.includes(busca)) return false;
+          }
+          return true;
+        });
+
+        this.renderDashboard();
+        this.renderTable();
+      },
+
+      clearFilters() {
+        document.getElementById('filtro-busca').value = '';
+        document.getElementById('filtro-natureza').value = '';
+        document.getElementById('filtro-tipo').value = '';
+        document.getElementById('filtro-status').value = '';
+        document.getElementById('filtro-eficaz').value = '';
+        this.applyFilters();
+        Toast.show("Filtros redefinidos.", "info");
+      },
+
+      renderDashboard() {
+        const total = AppState.registros.length;
+        const concluidas = AppState.registros.filter(r => r.status === 'Concluída').length;
+        const andamento = AppState.registros.filter(r => r.status === 'Em Andamento').length;
+        const atrasadas = AppState.registros.filter(r => r.status === 'Atrasada').length;
+        const naoIniciadas = AppState.registros.filter(r => r.status === 'Ação Não Iniciada').length;
+        const canceladas = AppState.registros.filter(r => r.status === 'Cancelada').length;
+        
+        const eficazes = AppState.registros.filter(r => r.acao_eficaz === 'SIM').length;
+        const avaliadas = AppState.registros.filter(r => r.acao_eficaz === 'SIM' || r.acao_eficaz === 'NÃO').length;
+
+        const pctConclusao = total > 0 ? (concluidas / total) * 100 : 0;
+        const pctAndamento = total > 0 ? (andamento / total) * 100 : 0;
+        const pctAtrasadas = total > 0 ? (atrasadas / total) * 100 : 0;
+        const pctNaoIniciadas = total > 0 ? (naoIniciadas / total) * 100 : 0;
+        const pctEficacia = avaliadas > 0 ? (eficazes / avaliadas) * 100 : 0;
+
+        document.getElementById('dash-total').textContent = Formatters.integer(total);
+        document.getElementById('dash-concluidas').textContent = Formatters.integer(concluidas);
+        document.getElementById('dash-pct-conclusao').textContent = Formatters.percent(pctConclusao);
+        document.getElementById('bar-conclusao').style.width = `${pctConclusao}%`;
+
+        document.getElementById('dash-andamento').textContent = Formatters.integer(andamento);
+        document.getElementById('dash-pct-andamento').textContent = Formatters.percent(pctAndamento);
+        document.getElementById('bar-andamento').style.width = `${pctAndamento}%`;
+
+        document.getElementById('dash-atrasadas').textContent = Formatters.integer(atrasadas);
+        document.getElementById('dash-pct-atrasadas').textContent = Formatters.percent(pctAtrasadas);
+        document.getElementById('bar-atrasadas').style.width = `${pctAtrasadas}%`;
+
+        document.getElementById('dash-nao-iniciadas').textContent = Formatters.integer(naoIniciadas);
+        document.getElementById('dash-canceladas-tag').textContent = `${Formatters.integer(canceladas)} Canc.`;
+        document.getElementById('bar-nao-iniciadas').style.width = `${pctNaoIniciadas}%`;
+
+        document.getElementById('dash-eficacia-pct').textContent = Formatters.percent(pctEficacia);
+        document.getElementById('dash-eficazes-count').textContent = `${Formatters.integer(eficazes)}/${Formatters.integer(avaliadas)}`;
+        document.getElementById('bar-eficacia').style.width = `${pctEficacia}%`;
+      },
+
+      renderTable() {
+        const tbody = document.getElementById('table-body');
+        const cardsContainer = document.getElementById('cards-container');
+        const emptyState = document.getElementById('empty-state');
+        const lblContagem = document.getElementById('lbl-contagem-filtrada');
+
+        lblContagem.textContent = `${Formatters.integer(this.filteredRecords.length)} de ${Formatters.integer(AppState.registros.length)} registros`;
+
+        tbody.innerHTML = '';
+        cardsContainer.innerHTML = '';
+
+        if (this.filteredRecords.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
+        } else {
+          emptyState.classList.add('hidden');
+        }
+
+        this.filteredRecords.forEach(r => {
+          const badgeStatus = this.getStatusBadge(r.status);
+          const badgeEficaz = r.acao_eficaz === 'SIM'
+            ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">SIM</span>'
+            : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">NÃO</span>';
+
+          // Renderização Desktop (Tr)
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+          tr.innerHTML = `
+            <td class="py-3 px-3 font-bold text-sky-800">${Formatters.escapeHTML(r.id)}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${r.natureza === 'INTERNO' ? 'bg-slate-100 text-slate-700' : 'bg-indigo-50 text-indigo-700'}">
+                ${Formatters.escapeHTML(r.natureza)}
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <span class="font-medium text-slate-800 block truncate max-w-[140px]" title="${Formatters.escapeHTML(r.tipo)}">
+                ${Formatters.escapeHTML(r.tipo)}
+              </span>
+              ${r.swot_id ? `<span class="text-[10px] text-purple-600 block">SWOT: ${Formatters.escapeHTML(r.swot_id)}</span>` : ''}
+            </td>
+            <td class="py-3 px-4">
+              <p class="font-semibold text-slate-900 line-clamp-1">${Formatters.escapeHTML(r.acao)}</p>
+              <p class="text-slate-500 text-[11px] line-clamp-1 mt-0.5">${Formatters.escapeHTML(r.descricao)}</p>
+            </td>
+            <td class="py-3 px-3 text-slate-700 truncate max-w-[110px]" title="${Formatters.escapeHTML(r.responsavel)}">
+              ${Formatters.escapeHTML(r.responsavel)}
+            </td>
+            <td class="py-3 px-3 text-center text-[11px]">
+              <span class="block text-slate-700 font-medium">${Formatters.dateBR(r.prazo_termino)}</span>
+              ${r.novo_prazo_previsto ? `<span class="text-[10px] text-amber-600 font-bold block">Novo: ${Formatters.dateBR(r.novo_prazo_previsto)}</span>` : ''}
+            </td>
+            <td class="py-3 px-3 text-center">${badgeStatus}</td>
+            <td class="py-3 px-3 text-center">${badgeEficaz}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <div class="flex items-center justify-end gap-1">
+                <button onclick="ActionPlanApp.viewDetails('${r.id}')" title="Visualizar" class="p-1 text-slate-400 hover:text-sky-600 rounded hover:bg-slate-100">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+                <button onclick="ActionPlanApp.openEditModal('${r.id}')" title="Editar" class="p-1 text-slate-400 hover:text-amber-600 rounded hover:bg-slate-100">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button onclick="ActionPlanApp.askDelete('${r.id}')" title="Excluir" class="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+
+          // Renderização Mobile (Card)
+          const card = document.createElement('div');
+          card.className = 'bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3';
+          card.innerHTML = `
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-sky-800 text-xs">${Formatters.escapeHTML(r.id)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">${Formatters.escapeHTML(r.natureza)}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                ${badgeStatus}
+                ${badgeEficaz}
+              </div>
+            </div>
+
+            <div>
+              <span class="text-[10px] font-bold text-sky-700 uppercase tracking-wide">${Formatters.escapeHTML(r.tipo)}</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-0.5">${Formatters.escapeHTML(r.acao)}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${Formatters.escapeHTML(r.descricao)}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-2 rounded-lg border border-slate-100">
+              <div>
+                <span class="text-slate-400 block text-[10px]">Responsável</span>
+                <span class="font-semibold text-slate-800 truncate block">${Formatters.escapeHTML(r.responsavel)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">Prazo Término</span>
+                <span class="font-semibold text-slate-800 block">${Formatters.dateBR(r.novo_prazo_previsto || r.prazo_termino)}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button onclick="ActionPlanApp.viewDetails('${r.id}')" class="px-2.5 py-1 text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md font-medium transition">Detalhes</button>
+              <button onclick="ActionPlanApp.openEditModal('${r.id}')" class="px-2.5 py-1 text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-md font-medium transition">Editar</button>
+              <button onclick="ActionPlanApp.askDelete('${r.id}')" class="px-2.5 py-1 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-md font-medium transition">Excluir</button>
+            </div>
+          `;
+          cardsContainer.appendChild(card);
+        });
+      }
+    };
+
+    /**
+     * SERVIÇO DE IMPORTAÇÃO E EXPORTAÇÃO JSON
+     */
+    const DataService = {
+      exportJSON() {
+        const payload = {
+          schema: CONFIG.SCHEMA,
+          version: CONFIG.VERSION,
+          exported_at: new Date().toISOString(),
+          metadata: AppState.metadata,
+          registros: AppState.registros
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `plano_acao_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        Toast.show("Arquivo JSON exportado com sucesso.", "success");
+      },
+
+      processImport() {
+        const fileInput = document.getElementById('import-file');
+        const mode = document.querySelector('input[name="import-mode"]:checked').value;
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+          Toast.show("Selecione um arquivo .json para importar.", "warning");
+          return;
+        }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            const validation = this.validateJSON(data);
+
+            if (!validation.valid) {
+              Toast.show(`Erro de validação: ${validation.message}`, "error");
+              return;
+            }
+
+            if (mode === 'replace') {
+              this.replaceData(data);
+            } else {
+              this.mergeData(data);
+            }
+
+            ModalManager.close('modal-import');
+            fileInput.value = '';
+          } catch (err) {
+            console.error(err);
+            Toast.show("O arquivo selecionado não contém um JSON válido.", "error");
+          }
+        };
+
+        reader.readAsText(file);
+      },
+
+      validateJSON(json) {
+        if (!json || typeof json !== 'object') {
+          return { valid: false, message: "JSON corrompido ou formato inválido." };
+        }
+        if (json.schema !== 'plano_acao') {
+          return { valid: false, message: `Schema inválido. Esperado 'plano_acao', recebido '${json.schema}'.` };
+        }
+        if (!json.version || !json.version.startsWith('1.')) {
+          return { valid: false, message: `Versão não suportada: ${json.version}` };
+        }
+        if (!Array.isArray(json.registros)) {
+          return { valid: false, message: "A chave 'registros' deve ser um array." };
+        }
+        return { valid: true };
+      },
+
+      replaceData(importedData) {
+        if (importedData.metadata) {
+          AppState.metadata = { ...AppState.metadata, ...importedData.metadata };
+        }
+        AppState.registros = importedData.registros || [];
+        StorageService.save();
+        MetaManager.render();
+        ActionPlanApp.applyFilters();
+        Toast.show(`Base substituída: ${Formatters.integer(AppState.registros.length)} registros carregados.`, "success");
+      },
+
+      mergeData(importedData) {
+        if (importedData.metadata) {
+          AppState.metadata = { ...AppState.metadata, ...importedData.metadata };
+        }
+        const existingIds = new Set(AppState.registros.map(r => r.id));
+        let addedCount = 0;
+
+        (importedData.registros || []).forEach(r => {
+          if (!r.id || existingIds.has(r.id)) {
+            // Gera novo ID para evitar conflito
+            r.id = ActionPlanApp.generateNextId();
+          }
+          existingIds.add(r.id);
+          AppState.registros.push(r);
+          addedCount++;
+        });
+
+        StorageService.save();
+        MetaManager.render();
+        ActionPlanApp.applyFilters();
+        Toast.show(`Mesclagem concluída: ${Formatters.integer(addedCount)} novos registros adicionados.`, "success");
+      },
+
+      clearAllData() {
+        AppState.registros = [];
+        StorageService.save();
+        ModalManager.close('modal-clear');
+        ActionPlanApp.applyFilters();
+        Toast.show("Todos os registros foram removidos.", "info");
+      }
+    };
+
+    // Inicialização ao carregar o DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      ActionPlanApp.init();
+    });
+  </script>
+</body>
+</html>

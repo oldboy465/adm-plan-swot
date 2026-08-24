@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matriz SWOT - Gestão Estratégica da Qualidade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              800: '#0c4a6e',
+              900: '#082f49',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @layer utilities {
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4"></div>
+
+  <!-- NAVEGAÇÃO PRINCIPAL COMPARTILHADA -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-sky-700 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            GQ
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Sistema Integrado de Qualidade</h1>
+            <p class="text-xs text-slate-500 font-medium">Gestão Estratégica & Matriz SWOT</p>
+          </div>
+        </div>
+
+        <!-- Links de Navegação & Ações Globais -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <nav class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+            <a href="plano_acao.html" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Plano de Ação</a>
+            <a href="swot.html" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-white text-sky-800 shadow-sm transition">Matriz SWOT</a>
+          </nav>
+          
+          <div class="hidden md:flex items-center gap-2 border-l border-slate-200 pl-3">
+            <button onclick="ModalManager.open('modal-import')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:border-slate-400 transition shadow-sm">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Importar JSON
+            </button>
+            <button onclick="SwotDataService.exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:border-slate-400 transition shadow-sm">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Exportar JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- CABEÇALHO DA MATRIZ -->
+    <section class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-800 tracking-wide uppercase">Diagnóstico Estratégico</span>
+            <span class="text-xs font-semibold text-slate-500">ISO 9001:2015 - Cláusula 4.1</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mt-1">Matriz SWOT (FOFA) - Análise de Contexto</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs">
+            <span class="text-slate-500 font-medium">Última Atualização:</span>
+            <span class="font-bold text-slate-800 ml-1" id="lbl-meta-atualizacao">-</span>
+          </div>
+          <button onclick="ModalManager.open('modal-clear')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Limpar Base
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SWOT & DISTRIBUIÇÃO VISUAL -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Cards Numéricos (2 Colunas) -->
+      <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Forças -->
+        <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-sm border-t-4 border-t-emerald-500 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-700 uppercase">Forças (F)</span>
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-black text-xs flex items-center justify-center">F</span>
+          </div>
+          <div class="mt-3">
+            <span class="text-2xl font-black text-slate-900" id="dash-forcas">0</span>
+            <span class="text-[11px] font-semibold text-emerald-600 block" id="dash-pct-forcas">0,0%</span>
+          </div>
+        </div>
+
+        <!-- Fraquezas -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm border-t-4 border-t-slate-500 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600 uppercase">Fraquezas (Fq)</span>
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center">Fq</span>
+          </div>
+          <div class="mt-3">
+            <span class="text-2xl font-black text-slate-900" id="dash-fraquezas">0</span>
+            <span class="text-[11px] font-semibold text-slate-500 block" id="dash-pct-fraquezas">0,0%</span>
+          </div>
+        </div>
+
+        <!-- Oportunidades -->
+        <div class="bg-white p-4 rounded-xl border border-sky-100 shadow-sm border-t-4 border-t-sky-500 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-700 uppercase">Oportunidades (O)</span>
+            <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 font-black text-xs flex items-center justify-center">O</span>
+          </div>
+          <div class="mt-3">
+            <span class="text-2xl font-black text-slate-900" id="dash-oportunidades">0</span>
+            <span class="text-[11px] font-semibold text-sky-600 block" id="dash-pct-oportunidades">0,0%</span>
+          </div>
+        </div>
+
+        <!-- Ameaças -->
+        <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-sm border-t-4 border-t-rose-500 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-700 uppercase">Ameaças (A)</span>
+            <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 font-black text-xs flex items-center justify-center">A</span>
+          </div>
+          <div class="mt-3">
+            <span class="text-2xl font-black text-slate-900" id="dash-ameacas">0</span>
+            <span class="text-[11px] font-semibold text-rose-600 block" id="dash-pct-ameacas">0,0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico de Balanço Ambientes (Interno vs Externo) -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Equilíbrio de Ambientes</span>
+        
+        <div class="my-3 space-y-2">
+          <!-- Barra Proporcional 4 Quadrantes -->
+          <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden flex shadow-inner" id="swot-progress-bar">
+            <div id="bar-f" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="bar-fq" class="bg-slate-500 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="bar-o" class="bg-sky-500 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="bar-a" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <span class="text-slate-500 block text-[10px] uppercase font-bold">Ambiente Interno (F + Fq)</span>
+              <span class="text-sm font-bold text-slate-800" id="lbl-total-internos">0 fatores</span>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <span class="text-slate-500 block text-[10px] uppercase font-bold">Ambiente Externo (O + A)</span>
+              <span class="text-sm font-bold text-slate-800" id="lbl-total-externos">0 fatores</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span>Total: <strong class="text-slate-700" id="lbl-total-geral">0</strong> fatores</span>
+          <span class="text-sky-700 font-medium cursor-pointer hover:underline" onclick="SwotApp.openCreateModal()">+ Novo Fator</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE FILTROS -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+        <!-- Busca -->
+        <div class="md:col-span-2">
+          <label class="block text-slate-500 font-medium mb-1">Buscar Texto Livre</label>
+          <div class="relative">
+            <input type="text" id="filtro-busca" placeholder="ID, fator, cenário, situação..." oninput="SwotApp.applyFilters()" class="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
+
+        <!-- Quadrante -->
+        <div>
+          <label class="block text-slate-500 font-medium mb-1">Quadrante</label>
+          <select id="filtro-quadrante" onchange="SwotApp.applyFilters()" class="w-full py-1.5 px-2.5 border border-slate-200 rounded-lg bg-white outline-none">
+            <option value="">Todos</option>
+            <option value="F">Forças (F)</option>
+            <option value="Fq">Fraquezas (Fq)</option>
+            <option value="O">Oportunidades (O)</option>
+            <option value="A">Ameaças (A)</option>
+          </select>
+        </div>
+
+        <!-- Ambiente -->
+        <div>
+          <label class="block text-slate-500 font-medium mb-1">Ambiente</label>
+          <select id="filtro-ambiente" onchange="SwotApp.applyFilters()" class="w-full py-1.5 px-2.5 border border-slate-200 rounded-lg bg-white outline-none">
+            <option value="">Todos</option>
+            <option value="INTERNO">Interno (F / Fq)</option>
+            <option value="EXTERNO">Externo (O / A)</option>
+          </select>
+        </div>
+
+        <!-- Limpar -->
+        <div class="flex items-end">
+          <button onclick="SwotApp.clearFilters()" class="w-full py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition text-xs border border-slate-200 flex items-center justify-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Limpar Filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATRIZ SWOT 2x2 VISUAL -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      
+      <!-- QUADRANTE 1: FORÇAS (F) -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm flex flex-col overflow-hidden">
+        <!-- Header Quadrante -->
+        <div class="bg-emerald-50/80 px-4 py-3 border-b border-emerald-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-xs">F</span>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">FORÇAS (STRENGTHS)</h3>
+              <p class="text-[10px] text-emerald-800 font-semibold uppercase">Ambiente Interno • Fatores Positivos</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-200" id="badge-count-F">0</span>
+            <button onclick="SwotApp.openCreateModal('F')" class="p-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" title="Adicionar Força">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <!-- Lista de Cards -->
+        <div class="p-3 flex-1 overflow-y-auto max-h-[480px] space-y-2.5 scrollbar-thin" id="quadrante-F-list">
+          <!-- Inserido dinamicamente -->
+        </div>
+      </div>
+
+      <!-- QUADRANTE 2: OPORTUNIDADES (O) -->
+      <div class="bg-white rounded-2xl border border-sky-200 shadow-sm flex flex-col overflow-hidden">
+        <!-- Header Quadrante -->
+        <div class="bg-sky-50/80 px-4 py-3 border-b border-sky-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-sky-600 text-white font-black text-xs flex items-center justify-center shadow-xs">O</span>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">OPORTUNIDADES (OPPORTUNITIES)</h3>
+              <p class="text-[10px] text-sky-800 font-semibold uppercase">Ambiente Externo • Fatores Positivos</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-sky-800 border border-sky-200" id="badge-count-O">0</span>
+            <button onclick="SwotApp.openCreateModal('O')" class="p-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white shadow-xs" title="Adicionar Oportunidade">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <!-- Lista de Cards -->
+        <div class="p-3 flex-1 overflow-y-auto max-h-[480px] space-y-2.5 scrollbar-thin" id="quadrante-O-list">
+          <!-- Inserido dinamicamente -->
+        </div>
+      </div>
+
+      <!-- QUADRANTE 3: FRAQUEZAS (Fq) -->
+      <div class="bg-white rounded-2xl border border-slate-300 shadow-sm flex flex-col overflow-hidden">
+        <!-- Header Quadrante -->
+        <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-slate-600 text-white font-black text-xs flex items-center justify-center shadow-xs">Fq</span>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">FRAQUEZAS (WEAKNESSES)</h3>
+              <p class="text-[10px] text-slate-600 font-semibold uppercase">Ambiente Interno • Fatores Críticos</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-slate-800 border border-slate-300" id="badge-count-Fq">0</span>
+            <button onclick="SwotApp.openCreateModal('Fq')" class="p-1 rounded-md bg-slate-600 hover:bg-slate-700 text-white shadow-xs" title="Adicionar Fraqueza">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <!-- Lista de Cards -->
+        <div class="p-3 flex-1 overflow-y-auto max-h-[480px] space-y-2.5 scrollbar-thin" id="quadrante-Fq-list">
+          <!-- Inserido dinamicamente -->
+        </div>
+      </div>
+
+      <!-- QUADRANTE 4: AMEAÇAS (A) -->
+      <div class="bg-white rounded-2xl border border-rose-200 shadow-sm flex flex-col overflow-hidden">
+        <!-- Header Quadrante -->
+        <div class="bg-rose-50/80 px-4 py-3 border-b border-rose-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-black text-xs flex items-center justify-center shadow-xs">A</span>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">AMEAÇAS (THREATS)</h3>
+              <p class="text-[10px] text-rose-800 font-semibold uppercase">Ambiente Externo • Riscos Potenciais</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-rose-800 border border-rose-200" id="badge-count-A">0</span>
+            <button onclick="SwotApp.openCreateModal('A')" class="p-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white shadow-xs" title="Adicionar Ameaça">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+        <!-- Lista de Cards -->
+        <div class="p-3 flex-1 overflow-y-auto max-h-[480px] space-y-2.5 scrollbar-thin" id="quadrante-A-list">
+          <!-- Inserido dinamicamente -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL: CRIAR / EDITAR FATOR SWOT -->
+  <div id="modal-swot-form" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-xs font-bold text-sky-700 uppercase" id="modal-swot-badge">Novo Fator</span>
+          <h3 class="text-lg font-bold text-slate-900" id="modal-swot-title">Cadastrar Item na Matriz SWOT</h3>
+        </div>
+        <button onclick="ModalManager.close('modal-swot-form')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="form-swot" onsubmit="SwotApp.saveRecord(event)" class="p-6 overflow-y-auto space-y-4 text-xs scrollbar-thin">
+        <input type="hidden" id="form-swot-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Quadrante -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Quadrante SWOT *</label>
+            <select id="form-swot-quadrante" required onchange="SwotApp.adaptScenarioOptions()" class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+              <option value="F">F - Força (Interno)</option>
+              <option value="Fq">Fq - Fraqueza (Interno)</option>
+              <option value="O">O - Oportunidade (Externo)</option>
+              <option value="A">A - Ameaça (Externo)</option>
+            </select>
+          </div>
+
+          <!-- Cenário Adaptável -->
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Cenário / Contexto *</label>
+            <select id="form-swot-cenario" required class="w-full p-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+              <!-- Preenchido via JS -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Fatores -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Fator / Título do Elemento SWOT *</label>
+          <input type="text" id="form-swot-fatores" required placeholder="Ex: Domínio de tecnologia proprietária / Concorrência agressiva..." class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+        </div>
+
+        <!-- Situação Atual -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Situação Atual (Diagnóstico) *</label>
+          <textarea id="form-swot-atual" required rows="2" placeholder="Descreva a realidade presente da organização..." class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+        </div>
+
+        <!-- Situação Desejada -->
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Situação Desejada (Alvo Estratégico) *</label>
+          <textarea id="form-swot-desejada" required rows="2" placeholder="Qual o cenário futuro almejado..." class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+        </div>
+
+        <!-- Rodapé Form -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="ModalManager.close('modal-swot-form')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-sky-700 hover:bg-sky-800 text-white font-semibold rounded-lg shadow-sm">Salvar Fator</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VISUALIZAR DETALHES FATOR SWOT -->
+  <div id="modal-swot-view" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <span class="text-xs font-bold text-sky-700 uppercase" id="view-swot-id">SWOT-0000</span>
+          <h3 class="text-base font-bold text-slate-900">Detalhes do Fator SWOT</h3>
+        </div>
+        <button onclick="ModalManager.close('modal-swot-view')" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-3 text-xs" id="view-swot-body">
+        <!-- Renderizado dinamicamente -->
+      </div>
+      <div class="px-6 py-3 border-t border-slate-100 flex justify-end bg-slate-50">
+        <button onclick="ModalManager.close('modal-swot-view')" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-medium">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAÇÃO JSON -->
+  <div id="modal-import" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base font-bold text-slate-900">Importar Matriz SWOT (JSON)</h3>
+        <button onclick="ModalManager.close('modal-import')" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Arquivo SWOT (.json)</label>
+          <input type="file" id="import-swot-file" accept=".json,application/json" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer border border-slate-200 rounded-lg p-1">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Modo de Importação</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="swot-import-mode" value="replace" checked class="text-sky-600">
+              <div>
+                <span class="font-bold text-slate-800 block">Substituir Dados</span>
+                <span class="text-[11px] text-slate-500 block">Apaga os fatores atuais e carrega os novos.</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+              <input type="radio" name="swot-import-mode" value="merge" class="text-sky-600">
+              <div>
+                <span class="font-bold text-slate-800 block">Mesclar Dados</span>
+                <span class="text-[11px] text-slate-500 block">Adiciona os novos fatores gerando novos IDs para evitar duplicidades.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="ModalManager.close('modal-import')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700">Cancelar</button>
+          <button type="button" onclick="SwotDataService.processImport()" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white font-semibold rounded-lg">Importar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO EXCLUSÃO -->
+  <div id="modal-delete" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Excluir Fator SWOT?</h3>
+      <p class="text-xs text-slate-500 mt-1" id="delete-swot-text">Deseja realmente remover este item da matriz?</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <button onclick="ModalManager.close('modal-delete')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 text-xs font-medium">Cancelar</button>
+        <button id="btn-swot-confirm-delete" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIMPAR BASE COMPLETA -->
+  <div id="modal-clear" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Limpar Toda a Matriz SWOT?</h3>
+      <p class="text-xs text-slate-500 mt-1">Todos os 4 quadrantes serão zerados. Exporte um arquivo JSON de backup se necessário.</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <button onclick="ModalManager.close('modal-clear')" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 text-xs font-medium">Cancelar</button>
+        <button onclick="SwotDataService.clearAll()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">Sim, Limpar Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>© 2026 Sistema Integrado de Gestão da Qualidade - Norma ISO 9001:2015</p>
+      <p class="font-medium text-slate-500">Módulo: Matriz SWOT & Análise de Contexto</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT SWOT -->
+  <script>
+    /**
+     * CONFIGURAÇÃO & FORMATAÇÃO PADRÃO BRASILEIRO (pt-BR)
+     */
+    const SWOT_CONFIG = {
+      STORAGE_KEY: 'swot_data_v1',
+      SCHEMA: 'swot',
+      VERSION: '1.0'
+    };
+
+    const Formatters = {
+      integer(val) {
+        const n = parseInt(val, 10) || 0;
+        return new Intl.NumberFormat('pt-BR').format(n);
+      },
+      percent(val) {
+        const n = parseFloat(val) || 0;
+        return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n) + '%';
+      },
+      dateBR(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return '-';
+        const parts = isoStr.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return isoStr;
+      },
+      escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+    };
+
+    /**
+     * NOTIFICAÇÕES TOAST
+     */
+    const Toast = {
+      show(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto p-3.5 rounded-xl text-xs font-medium shadow-lg border flex items-center justify-between gap-2 transition-all duration-300 transform translate-y-2 opacity-0';
+        
+        let bgClass = 'bg-white text-slate-800 border-slate-200';
+        let icon = '<svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+
+        if (type === 'success') {
+          bgClass = 'bg-emerald-50 text-emerald-900 border-emerald-200';
+          icon = '<svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+        } else if (type === 'error') {
+          bgClass = 'bg-rose-50 text-rose-900 border-rose-200';
+          icon = '<svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+        } else if (type === 'warning') {
+          bgClass = 'bg-amber-50 text-amber-900 border-amber-200';
+          icon = '<svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+        }
+
+        toast.className += ` ${bgClass}`;
+        toast.innerHTML = `<div class="flex items-center gap-2">${icon}<span>${Formatters.escapeHTML(message)}</span></div><button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">&times;</button>`;
+        container.appendChild(toast);
+
+        setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+    };
+
+    /**
+     * GERENCIADOR DE MODAIS
+     */
+    const ModalManager = {
+      open(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      },
+      close(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+    };
+
+    /**
+     * CENÁRIOS PADRONIZADOS ISO 9001
+     */
+    const SCENARIOS = {
+      INTERNO: [
+        "Valores e Cultura",
+        "Processos e Procedimentos",
+        "Indicadores e Desempenho",
+        "Infraestrutura e Tecnologia",
+        "Pessoas e Competências",
+        "Recursos Financeiros"
+      ],
+      EXTERNO: [
+        "Mercado e Concorrência",
+        "Requisitos Legais e Regulatórios",
+        "Clientes e Expectativas",
+        "Partes Interessadas",
+        "Cenário Econômico e Social",
+        "Inovação e Tecnologia Externa"
+      ]
+    };
+
+    /**
+     * ESTADO SWOT
+     */
+    const SwotState = {
+      metadata: {
+        data_ultima_atualizacao: new Date().toISOString().split('T')[0]
+      },
+      registros: []
+    };
+
+    /**
+     * SERVIÇO DE STORAGE
+     */
+    const SwotStorage = {
+      load() {
+        try {
+          const raw = localStorage.getItem(SWOT_CONFIG.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.registros)) {
+              SwotState.registros = parsed.registros;
+            }
+            if (parsed && parsed.metadata) {
+              SwotState.metadata = Object.assign(SwotState.metadata, parsed.metadata);
+            }
+          }
+        } catch (e) {
+          console.error(e);
+          Toast.show("Erro ao carregar dados salvos da Matriz SWOT.", "error");
+        }
+      },
+      save() {
+        try {
+          const payload = {
+            schema: SWOT_CONFIG.SCHEMA,
+            version: SWOT_CONFIG.VERSION,
+            exported_at: new Date().toISOString(),
+            metadata: SwotState.metadata,
+            registros: SwotState.registros
+          };
+          localStorage.setItem(SWOT_CONFIG.STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          console.error(e);
+          Toast.show("Erro ao salvar localmente.", "error");
+        }
+      }
+    };
+
+    /**
+     * APLICAÇÃO SWOT
+     */
+    const SwotApp = {
+      filtered: [],
+
+      init() {
+        SwotStorage.load();
+        this.adaptScenarioOptions();
+        this.applyFilters();
+      },
+
+      generateId() {
+        const existingNumbers = SwotState.registros.map(r => {
+          const m = String(r.id).match(/SWOT-(\d+)/i);
+          return m ? parseInt(m[1], 10) : 0;
+        });
+        const next = (existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0) + 1;
+        return `SWOT-${String(next).padStart(4, '0')}`;
+      },
+
+      adaptScenarioOptions(selectedVal = '') {
+        const quad = document.getElementById('form-swot-quadrante').value;
+        const select = document.getElementById('form-swot-cenario');
+        select.innerHTML = '';
+
+        const list = (quad === 'F' || quad === 'Fq') ? SCENARIOS.INTERNO : SCENARIOS.EXTERNO;
+        list.forEach(sc => {
+          const opt = document.createElement('option');
+          opt.value = sc;
+          opt.textContent = sc;
+          if (sc === selectedVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+      },
+
+      openCreateModal(quadrante = 'F') {
+        document.getElementById('form-swot').reset();
+        document.getElementById('form-swot-id').value = '';
+        document.getElementById('form-swot-quadrante').value = quadrante;
+        this.adaptScenarioOptions();
+
+        document.getElementById('modal-swot-badge').textContent = 'Novo Fator';
+        document.getElementById('modal-swot-title').textContent = `Cadastrar Fator - ${this.getQuadrantName(quadrante)}`;
+        ModalManager.open('modal-swot-form');
+      },
+
+      openEditModal(id) {
+        const r = SwotState.registros.find(item => item.id === id);
+        if (!r) return;
+
+        document.getElementById('form-swot-id').value = r.id;
+        document.getElementById('form-swot-quadrante').value = r.quadrante;
+        this.adaptScenarioOptions(r.cenario);
+        document.getElementById('form-swot-cenario').value = r.cenario;
+        document.getElementById('form-swot-fatores').value = r.fatores;
+        document.getElementById('form-swot-atual').value = r.situacao_atual;
+        document.getElementById('form-swot-desejada').value = r.situacao_desejada;
+
+        document.getElementById('modal-swot-badge').textContent = `Editar ${r.id}`;
+        document.getElementById('modal-swot-title').textContent = 'Editar Fator SWOT';
+        ModalManager.open('modal-swot-form');
+      },
+
+      saveRecord(e) {
+        e.preventDefault();
+        const id = document.getElementById('form-swot-id').value;
+        const quadrante = document.getElementById('form-swot-quadrante').value;
+        const cenario = document.getElementById('form-swot-cenario').value;
+        const fatores = document.getElementById('form-swot-fatores').value.trim();
+        const situacao_atual = document.getElementById('form-swot-atual').value.trim();
+        const situacao_desejada = document.getElementById('form-swot-desejada').value.trim();
+        const today = new Date().toISOString().split('T')[0];
+
+        if (!fatores || !situacao_atual || !situacao_desejada) {
+          Toast.show("Preencha todos os campos do formulário.", "warning");
+          return;
+        }
+
+        if (id) {
+          const idx = SwotState.registros.findIndex(item => item.id === id);
+          if (idx !== -1) {
+            SwotState.registros[idx] = {
+              ...SwotState.registros[idx],
+              quadrante,
+              cenario,
+              fatores,
+              situacao_atual,
+              situacao_desejada,
+              data_atualizacao: today
+            };
+            Toast.show(`Fator ${id} atualizado.`, "success");
+          }
+        } else {
+          const newId = this.generateId();
+          const newRec = {
+            id: newId,
+            quadrante,
+            cenario,
+            fatores,
+            situacao_atual,
+            situacao_desejada,
+            data_criacao: today,
+            data_atualizacao: today
+          };
+          SwotState.registros.push(newRec);
+          Toast.show(`Novo fator ${newId} cadastrado na matriz.`, "success");
+        }
+
+        SwotState.metadata.data_ultima_atualizacao = today;
+        SwotStorage.save();
+        ModalManager.close('modal-swot-form');
+        this.applyFilters();
+      },
+
+      viewDetails(id) {
+        const r = SwotState.registros.find(item => item.id === id);
+        if (!r) return;
+
+        document.getElementById('view-swot-id').textContent = r.id;
+        const body = document.getElementById('view-swot-body');
+
+        body.innerHTML = `
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="px-2 py-0.5 rounded text-xs font-bold ${this.getQuadrantBadgeColor(r.quadrante)}">${this.getQuadrantName(r.quadrante)}</span>
+            <span class="text-slate-400 text-[11px]">Atualizado: ${Formatters.dateBR(r.data_atualizacao)}</span>
+          </div>
+
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Cenário Analisado</span>
+            <p class="text-xs font-semibold text-slate-800">${Formatters.escapeHTML(r.cenario)}</p>
+          </div>
+
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Fator Estratégico</span>
+            <p class="text-sm font-bold text-slate-900 bg-slate-50 p-2.5 rounded-lg border border-slate-100">${Formatters.escapeHTML(r.fatores)}</p>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+              <span class="text-[10px] font-bold text-slate-500 uppercase block">Situação Atual</span>
+              <p class="text-slate-700 mt-0.5 leading-relaxed">${Formatters.escapeHTML(r.situacao_atual)}</p>
+            </div>
+            <div class="p-3 bg-sky-50/50 rounded-lg border border-sky-100">
+              <span class="text-[10px] font-bold text-sky-700 uppercase block">Situação Desejada (Alvo)</span>
+              <p class="text-slate-700 mt-0.5 leading-relaxed">${Formatters.escapeHTML(r.situacao_desejada)}</p>
+            </div>
+          </div>
+        `;
+        ModalManager.open('modal-swot-view');
+      },
+
+      askDelete(id) {
+        const r = SwotState.registros.find(item => item.id === id);
+        if (!r) return;
+
+        document.getElementById('delete-swot-text').textContent = `Remover ${r.id} (${r.fatores}) da matriz?`;
+        document.getElementById('btn-swot-confirm-delete').onclick = () => {
+          SwotState.registros = SwotState.registros.filter(item => item.id !== id);
+          SwotState.metadata.data_ultima_atualizacao = new Date().toISOString().split('T')[0];
+          SwotStorage.save();
+          ModalManager.close('modal-delete');
+          Toast.show(`Fator ${id} excluído com sucesso.`, "info");
+          SwotApp.applyFilters();
+        };
+        ModalManager.open('modal-delete');
+      },
+
+      getQuadrantName(q) {
+        switch (q) {
+          case 'F': return 'Força (F)';
+          case 'Fq': return 'Fraqueza (Fq)';
+          case 'O': return 'Oportunidade (O)';
+          case 'A': return 'Ameaça (A)';
+          default: return q;
+        }
+      },
+
+      getQuadrantBadgeColor(q) {
+        switch (q) {
+          case 'F': return 'bg-emerald-100 text-emerald-800';
+          case 'Fq': return 'bg-slate-200 text-slate-800';
+          case 'O': return 'bg-sky-100 text-sky-800';
+          case 'A': return 'bg-rose-100 text-rose-800';
+          default: return 'bg-slate-100 text-slate-700';
+        }
+      },
+
+      applyFilters() {
+        const busca = (document.getElementById('filtro-busca').value || '').toLowerCase();
+        const quadrante = document.getElementById('filtro-quadrante').value;
+        const ambiente = document.getElementById('filtro-ambiente').value;
+
+        this.filtered = SwotState.registros.filter(r => {
+          if (quadrante && r.quadrante !== quadrante) return false;
+          if (ambiente === 'INTERNO' && !(r.quadrante === 'F' || r.quadrante === 'Fq')) return false;
+          if (ambiente === 'EXTERNO' && !(r.quadrante === 'O' || r.quadrante === 'A')) return false;
+
+          if (busca) {
+            const concat = `${r.id} ${r.fatores} ${r.cenario} ${r.situacao_atual} ${r.situacao_desejada}`.toLowerCase();
+            if (!concat.includes(busca)) return false;
+          }
+          return true;
+        });
+
+        this.renderDashboard();
+        this.renderMatrix();
+      },
+
+      clearFilters() {
+        document.getElementById('filtro-busca').value = '';
+        document.getElementById('filtro-quadrante').value = '';
+        document.getElementById('filtro-ambiente').value = '';
+        this.applyFilters();
+        Toast.show("Filtros da Matriz SWOT limpos.", "info");
+      },
+
+      renderDashboard() {
+        const total = SwotState.registros.length;
+        const forcas = SwotState.registros.filter(r => r.quadrante === 'F').length;
+        const fraquezas = SwotState.registros.filter(r => r.quadrante === 'Fq').length;
+        const oportunidades = SwotState.registros.filter(r => r.quadrante === 'O').length;
+        const ameacas = SwotState.registros.filter(r => r.quadrante === 'A').length;
+
+        const internos = forcas + fraquezas;
+        const externos = oportunidades + ameacas;
+
+        const pctF = total > 0 ? (forcas / total) * 100 : 0;
+        const pctFq = total > 0 ? (fraquezas / total) * 100 : 0;
+        const pctO = total > 0 ? (oportunidades / total) * 100 : 0;
+        const pctA = total > 0 ? (ameacas / total) * 100 : 0;
+
+        document.getElementById('lbl-meta-atualizacao').textContent = Formatters.dateBR(SwotState.metadata.data_ultima_atualizacao);
+        document.getElementById('lbl-total-geral').textContent = Formatters.integer(total);
+        document.getElementById('lbl-total-internos').textContent = `${Formatters.integer(internos)} fatores`;
+        document.getElementById('lbl-total-externos').textContent = `${Formatters.integer(externos)} fatores`;
+
+        document.getElementById('dash-forcas').textContent = Formatters.integer(forcas);
+        document.getElementById('dash-pct-forcas').textContent = Formatters.percent(pctF);
+
+        document.getElementById('dash-fraquezas').textContent = Formatters.integer(fraquezas);
+        document.getElementById('dash-pct-fraquezas').textContent = Formatters.percent(pctFq);
+
+        document.getElementById('dash-oportunidades').textContent = Formatters.integer(oportunidades);
+        document.getElementById('dash-pct-oportunidades').textContent = Formatters.percent(pctO);
+
+        document.getElementById('dash-ameacas').textContent = Formatters.integer(ameacas);
+        document.getElementById('dash-pct-ameacas').textContent = Formatters.percent(pctA);
+
+        // Barra Proporcional
+        document.getElementById('bar-f').style.width = `${pctF}%`;
+        document.getElementById('bar-fq').style.width = `${pctFq}%`;
+        document.getElementById('bar-o').style.width = `${pctO}%`;
+        document.getElementById('bar-a').style.width = `${pctA}%`;
+      },
+
+      renderMatrix() {
+        const quads = ['F', 'O', 'Fq', 'A'];
+        
+        quads.forEach(q => {
+          const container = document.getElementById(`quadrante-${q}-list`);
+          const badgeCount = document.getElementById(`badge-count-${q}`);
+          
+          const items = this.filtered.filter(r => r.quadrante === q);
+          badgeCount.textContent = Formatters.integer(items.length);
+          container.innerHTML = '';
+
+          if (items.length === 0) {
+            container.innerHTML = `
+              <div class="py-10 text-center border-2 border-dashed border-slate-200 rounded-xl">
+                <p class="text-xs text-slate-400 font-medium">Nenhum fator cadastrado neste quadrante.</p>
+                <button onclick="SwotApp.openCreateModal('${q}')" class="mt-2 text-xs font-semibold text-sky-700 hover:underline">+ Adicionar Agora</button>
+              </div>
+            `;
+            return;
+          }
+
+          items.forEach(r => {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-xl p-3.5 border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-sm transition space-y-2';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-sky-800 text-[11px]">${Formatters.escapeHTML(r.id)}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 truncate max-w-[130px]">${Formatters.escapeHTML(r.cenario)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="SwotApp.viewDetails('${r.id}')" title="Visualizar" class="p-1 text-slate-400 hover:text-sky-600 rounded">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  </button>
+                  <button onclick="SwotApp.openEditModal('${r.id}')" title="Editar" class="p-1 text-slate-400 hover:text-amber-600 rounded">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                  <button onclick="SwotApp.askDelete('${r.id}')" title="Excluir" class="p-1 text-slate-400 hover:text-rose-600 rounded">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <h4 class="font-bold text-slate-900 text-xs leading-snug">${Formatters.escapeHTML(r.fatores)}</h4>
+
+              <div class="grid grid-cols-1 gap-1.5 text-[11px] pt-1">
+                <div class="bg-slate-50 p-2 rounded border border-slate-100">
+                  <span class="text-slate-400 font-bold block text-[9px] uppercase">Situação Atual:</span>
+                  <p class="text-slate-700 line-clamp-2">${Formatters.escapeHTML(r.situacao_atual)}</p>
+                </div>
+                <div class="bg-sky-50/40 p-2 rounded border border-sky-100">
+                  <span class="text-sky-700 font-bold block text-[9px] uppercase">Situação Desejada:</span>
+                  <p class="text-slate-700 line-clamp-2">${Formatters.escapeHTML(r.situacao_desejada)}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+                <span>Atualizado em: ${Formatters.dateBR(r.data_atualizacao)}</span>
+                <span class="text-sky-700 font-medium">Pronto para Plano de Ação</span>
+              </div>
+            `;
+            container.appendChild(card);
+          });
+        });
+      }
+    };
+
+    /**
+     * IMPORTAÇÃO E EXPORTAÇÃO SWOT
+     */
+    const SwotDataService = {
+      exportJSON() {
+        const payload = {
+          schema: SWOT_CONFIG.SCHEMA,
+          version: SWOT_CONFIG.VERSION,
+          exported_at: new Date().toISOString(),
+          metadata: SwotState.metadata,
+          registros: SwotState.registros
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `matriz_swot_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        Toast.show("Matriz SWOT exportada com sucesso.", "success");
+      },
+
+      processImport() {
+        const fileInput = document.getElementById('import-swot-file');
+        const mode = document.querySelector('input[name="swot-import-mode"]:checked').value;
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+          Toast.show("Selecione um arquivo .json da Matriz SWOT.", "warning");
+          return;
+        }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            if (!data || data.schema !== 'swot') {
+              Toast.show("Arquivo inválido! O schema esperado é 'swot'.", "error");
+              return;
+            }
+            if (!Array.isArray(data.registros)) {
+              Toast.show("Estrutura incorreta: registros não encontrados.", "error");
+              return;
+            }
+
+            if (mode === 'replace') {
+              if (data.metadata) SwotState.metadata = { ...SwotState.metadata, ...data.metadata };
+              SwotState.registros = data.registros || [];
+              Toast.show(`Matriz substituída: ${Formatters.integer(SwotState.registros.length)} fatores carregados.`, "success");
+            } else {
+              const existingIds = new Set(SwotState.registros.map(r => r.id));
+              let count = 0;
+              (data.registros || []).forEach(r => {
+                if (!r.id || existingIds.has(r.id)) {
+                  r.id = SwotApp.generateId();
+                }
+                existingIds.add(r.id);
+                SwotState.registros.push(r);
+                count++;
+              });
+              Toast.show(`Mesclagem concluída: ${Formatters.integer(count)} novos fatores adicionados.`, "success");
+            }
+
+            SwotState.metadata.data_ultima_atualizacao = new Date().toISOString().split('T')[0];
+            SwotStorage.save();
+            ModalManager.close('modal-import');
+            fileInput.value = '';
+            SwotApp.applyFilters();
+          } catch (err) {
+            console.error(err);
+            Toast.show("Erro ao processar arquivo JSON da Matriz SWOT.", "error");
+          }
+        };
+
+        reader.readAsText(file);
+      },
+
+      clearAll() {
+        SwotState.registros = [];
+        SwotState.metadata.data_ultima_atualizacao = new Date().toISOString().split('T')[0];
+        SwotStorage.save();
+        ModalManager.close('modal-clear');
+        SwotApp.applyFilters();
+        Toast.show("Matriz SWOT limpa com sucesso.", "info");
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      SwotApp.init();
+    });
+  </script>
+</body>
+</html>
